@@ -15,6 +15,7 @@ const statusBox = document.getElementById('statusBox');
 let currentProfileName = '';
 let currentProfileData = null;
 let currentLoadedFiles = {}; // { key: { fileName, mimeType, base64, sizeKB } }
+let referenceMemory = null;
 let activeTabId = null;
 
 function showStatus(msg, isError = false) {
@@ -49,6 +50,19 @@ async function checkProfileExists(folderName) {
   } catch {
     return false;
   }
+}
+
+async function loadReferenceMemory() {
+  if (referenceMemory) return referenceMemory;
+  try {
+    const res = await fetch(chrome.runtime.getURL('reference_ids.json'), { cache: 'no-store' });
+    if (res.ok) {
+      referenceMemory = await res.json();
+    }
+  } catch (e) {
+    console.warn('Could not load reference_ids.json:', e);
+  }
+  return referenceMemory || {};
 }
 
 async function loadProfilesList() {
@@ -248,10 +262,89 @@ async function loadProfileFolder(folderName) {
 }
 
 // Function injected directly into the DDA page's MAIN world
-function fillDDAFormInMainWorld(data, filesMap) {
+function fillDDAFormInMainWorld(data, filesMap, refMemory) {
+  refMemory = refMemory || {};
+  const bankAliases = refMemory.bank_aliases || {};
+  const stateAliases = refMemory.state_aliases || {};
+  const categoryAliases = refMemory.category_aliases || {};
+  const maritalAliases = refMemory.marital_aliases || {};
+
+  // Normalize aliases using reference_ids.json memory
+  if (data.marital_status) {
+    const mKey = String(data.marital_status).trim().toUpperCase();
+    if (maritalAliases[mKey]) data.marital_status = maritalAliases[mKey];
+  }
+  if (data.ref_category_id) {
+    const cKey = String(data.ref_category_id).trim().toUpperCase();
+    if (categoryAliases[cKey]) data.ref_category_id = categoryAliases[cKey];
+  }
+  if (data.bank_id || data.bank_name) {
+    const bKey = String(data.bank_id || data.bank_name).trim().toUpperCase();
+    if (bankAliases[bKey]) data.bank_id = bankAliases[bKey];
+  }
+  if (data.correspondence_address_ref_state_id || data.correspondence_address_state) {
+    const sKey = String(data.correspondence_address_ref_state_id || data.correspondence_address_state).trim().toUpperCase();
+    if (stateAliases[sKey]) data.correspondence_address_ref_state_id = stateAliases[sKey];
+  }
   const form = document.getElementById('applicantForm');
+  // Unlock right-click and keyboard shortcuts on all DDA pages
+  document.onkeydown = null;
+  const $ = window.jQuery || window.$;
+  if ($) {
+    $('body').off('contextmenu');
+  }
+
+  // Support Profile Edit form (https://eservices.dda.org.in/user/profile) if #applicantForm is not on this page
   if (!form) {
-    return { ok: false, error: 'DDA Application Form (#applicantForm) was not found on this page.' };
+    const fillByLabelOrName = (selectors, labelKeywords, val) => {
+      if (val === undefined || val === null || val === '') return false;
+      for (const sel of selectors) {
+        const el = document.querySelector(sel);
+        if (el && !el.readOnly && !el.disabled) {
+          el.value = String(val);
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+          return true;
+        }
+      }
+      const labels = Array.from(document.querySelectorAll('label'));
+      for (const lbl of labels) {
+        const txt = lbl.textContent.trim().toUpperCase();
+        if (labelKeywords.some(kw => txt.includes(kw))) {
+          const group = lbl.closest('.form-group, .col-12, .col-md-6, .col-md-4, div');
+          const inp = group ? group.querySelector('input:not([type="hidden"]):not([readonly]), textarea, select') : null;
+          if (inp) {
+            inp.value = String(val);
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+            inp.dispatchEvent(new Event('change', { bubbles: true }));
+            return true;
+          }
+        }
+      }
+      return false;
+    };
+
+    let filledCount = 0;
+    const fullName = [data.applicant_first_name, data.applicant_middle_name, data.applicant_last_name].filter(Boolean).join(' ');
+    if (fillByLabelOrName(['input[name="name"]', '#name'], ['NAME'], fullName)) filledCount++;
+    if (fillByLabelOrName(['input[name="dob"]', '#dob'], ['DATE OF BIRTH'], data.dob)) filledCount++;
+    if (fillByLabelOrName(['input[name="residential_address"]', '#residential_address', 'textarea[name="residential_address"]'], ['RESIDENTIAL ADDRESS'], data.residential_address)) filledCount++;
+    if (fillByLabelOrName(['input[name="residential_pin"]', '#residential_pin'], ['RESIDENTIAL PIN'], data.residential_pin)) filledCount++;
+    if (fillByLabelOrName(['#correspondence_address_house_no', 'input[name="correspondence_address_house_no"]', 'input[name="house_no"]'], ['CORRESPONDENCE HOUSE'], data.correspondence_address_house_no)) filledCount++;
+    if (fillByLabelOrName(['#correspondence_address_street', 'input[name="correspondence_address_street"]', 'input[name="street"]'], ['CORRESPONDENCE STREET'], data.correspondence_address_street)) filledCount++;
+    if (fillByLabelOrName(['#correspondence_address_area', 'input[name="correspondence_address_area"]', 'input[name="area"]'], ['CORRESPONDENCE AREA'], data.correspondence_address_area)) filledCount++;
+    if (fillByLabelOrName(['#correspondence_address_town', 'input[name="correspondence_address_town"]', 'input[name="town"]'], ['CORRESPONDENCE TOWN'], data.correspondence_address_town)) filledCount++;
+    if (fillByLabelOrName(['#correspondence_address_pin', 'input[name="correspondence_address_pin"]', 'input[name="pin"]'], ['CORRESPONDENCE PIN'], data.correspondence_address_pin)) filledCount++;
+    if (fillByLabelOrName(['#aadhar', 'input[name="aadhar"]'], ['AADHAR', 'AADHAAR'], data.aadhar)) filledCount++;
+    if (fillByLabelOrName(['input[name="depositer_name"]', '#depositer_name', 'input[name="depositor_name"]'], ['DEPOSITER NAME', 'DEPOSITOR NAME'], data.depositer_name || fullName)) filledCount++;
+    if (data.gender) {
+      const gRadio = document.querySelector(`input[type="radio"][name*="gender"][value="${data.gender.toUpperCase()}"]`);
+      if (gRadio) { gRadio.checked = true; gRadio.dispatchEvent(new Event('change', { bubbles: true })); filledCount++; }
+    }
+    if (filledCount > 0) {
+      return { ok: true, mode: 'profile_edit' };
+    }
+    return { ok: false, error: 'Neither DDA Application Form (#applicantForm) nor Profile Edit inputs were found on this page.' };
   }
 
   // 1. Unlock right-click and keyboard shortcuts (Ctrl+V, F12, etc.)
@@ -610,7 +703,7 @@ async function runAutofill() {
       target: { tabId: activeTabId },
       world: 'MAIN',
       func: fillDDAFormInMainWorld,
-      args: [currentProfileData, currentLoadedFiles]
+      args: [currentProfileData, currentLoadedFiles, await loadReferenceMemory()]
     });
     const res = results && results[0] ? results[0].result : null;
     if (res && res.ok) {
