@@ -1,0 +1,633 @@
+{
+  "_description": "Complete DDA Form Reference IDs & Field Mapping Memory (extracted directly from dda.html)",
+  "hidden_scheme_fields": {
+    "dda_scheme_id": "41",
+    "scheme_id": "WeKYD"
+  },
+  "radio_and_checkbox_values": {
+    "gender": {
+      "M": "पुरुष Male",
+      "F": "स्त्री Female",
+      "T": "विपरीत लिंग Transgender"
+    },
+    "nationality": {
+      "1": "भारतीय Indian (Mandatory - equalTo #nationality_1)",
+      "2": "अन्य Other"
+    },
+    "is_physically_disabled": {
+      "1": "हाँ Yes",
+      "0": "नहीं No"
+    },
+    "percentage_of_physically_disabled": {
+      "1": "40% से ऊपर Above 40% (Required for PwD Category 8)",
+      "2": "40% से नीचे Below 40%"
+    },
+    "is_add_joint": {
+      "1": "हाँ Yes (Add Joint Applicant)",
+      "0": "नहीं No (No Joint Applicant)"
+    },
+    "region": {
+      "1": "दिल्ली Delhi (Auto-selected when State ID is 7)",
+      "2": "दिल्ली के बाहर Outside Delhi (Auto-selected when State ID != 7)"
+    },
+    "acknowledge": {
+      "yes": "Checked (true)"
+    }
+  },
+  "marital_status": {
+    "1": "अविवाहित Single",
+    "2": "विवाहित Married"
+  },
+  "applicant_categories_ref_category_id": {
+    "8": "Persons with Disability(PwD)",
+    "2": "General Category",
+    "3": "Schedule Caste",
+    "4": "Schedule Tribe",
+    "7": "Ex-servicemen",
+    "14": "Women"
+  },
+  "joint_applicant_categories_ref_category_id": {
+    "15": "Auto/Cab Driver",
+    "11": "Constuction Worker",
+    "7": "Ex-servicemen",
+    "17": "Freedom FIghter",
+    "16": "Gallantry/ Arjuna Awardees",
+    "2": "General Category",
+    "9": "GOVT. EMPLOYEE",
+    "18": "LAC",
+    "8": "Persons with Disability(PwD)",
+    "13": "PM SVANidhi registrant",
+    "12": "PM Vishwakarma registrant",
+    "10": "PwD GOVT. EMPLOYEE",
+    "3": "Schedule Caste",
+    "4": "Schedule Tribe",
+    "1": "War Widow/Next of Kin",
+    "14": "Women"
+  },
+  "joint_applicant_relations": {
+    "1": "पिता Father",
+    "2": "मां Mother",
+    "3": "पति Husband",
+    "4": "पत्नी Wife",
+    "5": "पुत्र Son",
+    "6": "पुत्री Daughter",
+    "7": "भाई Brother",
+    "8": "बहन Sister",
+    "9": "दामाद Son in law",
+    "10": "बहू Daughter in law",
+    "11": "पोता Grand Son",
+    "12": "पोती Grand Daughter",
+    "13": "पोते की पत्नी Wife of Grand Son",
+    "14": "पोती का पति Husband of Grand Daughter"
+  },
+  "eligibility_para_2_4": {
+    "para_type": {
+      "1a": "Individuals covered under Para 2.4(a)",
+      "1b": "Individuals covered under Para 2.4(b)"
+    },
+    "para_1a_emp_id_card_certificate_type": {
+      "1": "Employee's/Pensioner's Identity Card",
+      "2": "Employer Certificate"
+    },
+    "para_1a_salary_slip_form_16_type": {
+      "1": "Salary Slip",
+      "2": "Form 16(TDS Certificate)"
+    },
+    "para_1b_pro_reg_Certificate_issued": {
+      "NMC": "National Medical Commission (NMC)",
+      "BCI": "Bar Council of India (BCI)",
+      "ICAI": "Institute of Chartered Accountants of India (ICAI)",
+      "ICSI": "Institute of Company Secretaries of India (ICSI)",
+      "CMA": "Institute of Cost Accountants of India (ICAI/CMA)",
+      "COA": "Council of Architecture (CoA)",
+      "NCTE": "National Council for Teacher Education (NCTE)",
+      "DCI": "Dental Council of India (DCI)",
+      "INC": "Indian Nursing Council (INC)",
+      "other": "Other"
+    },
+    "para_1b_emp_id_card_certificate_1b": {
+      "1": "Employee Identity Card",
+      "2": "Employer Certificate"
+    }
+  },
+  "banks_bank_id": {
+    "10": "ICICI Bank",
+    "11": "Yes Bank",
+    "12": "HDFC Bank",
+    "13": "Axis Bank",
+    "14": "IDBI Bank",
+    "15": "Kotak Bank",
+    "16": "CBI Bank",
+    "17": "State Bank of India",
+    "18": "Bank of Baroda",
+    "19": "Bank of India",
+    "20": "Punjab National Bank",
+    "21": "Union Bank of India",
+    "22": "SYNDICATE BANK",
+    "23": "VIJAYA BANK",
+    "24": "CORPORATION BANK",
+    "25": "CANARA BANK",
+    "26": "DENA BANK",
+    "27": "ANDHRA BANK",
+    "28": "STANDARD CHARTERED GRINDLAYS",
+    "29": "INDIAN OVERSEAS BANK",
+    "30": "BANK OF MAHARASHTRA",
+    "31": "STATE BANK OF PATIALA",
+    "32": "INDIAN BANK",
+    "33": "ALLAHABAD BANK",
+    "34": "ABN AMRO BANK",
+    "35": "AMERICAN EXPRESS INC. BANKING",
+    "36": "ANZ GRINDLAYS BANK",
+    "37": "BANK OF AMERICA",
+    "38": "BANK OF NOVA SCOTIA",
+    "39": "BANK OF PUNJAB LTD.",
+    "40": "BANK OF RAJASTHAN LTD.",
+    "41": "BANK OF TOKYO-MITSUBHISHI LTD.",
+    "42": "BANQUE NATIONAL DE-PARIS",
+    "43": "BARCLAYS BANK PLC.",
+    "44": "BENARAS STATE BANK LTD.",
+    "45": "BHARAT OVERSEAS BANK LTD.",
+    "46": "BOMBAY MERCANTILE CO-OP. BANK",
+    "47": "CATHOLIC SYRIAN BANK LTD.",
+    "48": "CENTURION BANK LTD.",
+    "49": "CHINATRUST COMMERCIAL BANK",
+    "50": "CITIBANK N.A.",
+    "51": "CITIZEN CO-OP BANK LTD (NOIDA)",
+    "52": "CITIZEN CO-OP BANK LTD (DELHI)",
+    "53": "CITY UNION BANK LTD.",
+    "54": "CREDIT AGRICOLE INDOSUEZ",
+    "55": "CREDIT LYONNAIS",
+    "56": "DELHI NAGARIK SAHAKARI BANK",
+    "57": "DELHI STATE COOPERATIVE BANK",
+    "58": "BANK OF MADURA LTD.",
+    "59": "DEUTSCHE BANK",
+    "60": "DEVELOPMENT CREDIT BANK LTD.",
+    "61": "DHANLAKSHMI BANK LTD.",
+    "62": "DREDNER BANK",
+    "63": "FERDERAL BANK LTD.",
+    "64": "GLOBAL TRUST BANK LTD.",
+    "65": "GURGAON GRAMIN BANK, GURGAON",
+    "66": "GHAZIABAD URBAN CO-OP BANK LTD",
+    "67": "HSBC",
+    "68": "H.P. STATE CO-OPERATIVE BANK",
+    "69": "INDRAPRASTHA SAHKARI BANK LTD.",
+    "70": "INDUSIND BANK LTD.",
+    "71": "ING BANK",
+    "72": "JAIN CO-OPERATIVE BANK LTD.",
+    "73": "JAMIA CO-OPERATIVE BANK LTD.",
+    "74": "JANTA CO-OPERATIVE BANK LTD.",
+    "75": "JAMMU & KASHMIR BANK LTD.",
+    "76": "KANGRA CO-OPERATIVE BANK LTD.",
+    "77": "KARNATAKA BANK LTD.",
+    "78": "KARUR VYSYA BANK LTD.",
+    "79": "KHATTRI CO-OPERATIVE URBAN BAN",
+    "80": "LAKSHMI VILAS BANK LTD.",
+    "81": "LORD KRISHNA BANK LTD.",
+    "82": "MASHREQ BANK PSC",
+    "83": "NAINITAL BANK LTD.",
+    "84": "NEDUNGADI BANK LTD.",
+    "85": "ORIENTAL BANK OF COMMERCE",
+    "86": "PUNJAB & SIND BANK",
+    "87": "RAMGARHIA CO-OPERATIVE BANK LT",
+    "88": "SAKURA BANK LTD.",
+    "89": "SANGLI BANK LTD.",
+    "90": "SANWA BANK LTD.",
+    "91": "SOCIETE GENERAL",
+    "92": "SOUTH INDIAN BANK LTD.",
+    "93": "STANDARD CHARTERED BANK",
+    "94": "STATE BANK OF BIKANER & JAIPUR",
+    "95": "STATE BANK OF HYDERABAD",
+    "96": "STATE BANK OF INDORE",
+    "97": "STATE BANK OF MYSORE",
+    "98": "STATE BANK OF SAURASHTRA",
+    "99": "STATE BANK OF TRAVANCORE",
+    "100": "TAMILNAD MERCANTILE BANK LTD.",
+    "101": "TIMES BANK LTD.",
+    "102": "UCO BANK",
+    "103": "UNITED BANK OF INDIA",
+    "104": "UNION WESTERN BANK LTD.",
+    "105": "UTI BANK LTD.",
+    "106": "VAISH CO-OPERATIVE ADARSH BANK",
+    "107": "VAISH CO-OPERATIVE COMMERCIAL",
+    "108": "VAISH CO-OP. NEW BANK LTD.",
+    "109": "VYSYA BANK LTD.",
+    "110": "HONGKONG & SHANGHAI BKG. CO",
+    "111": "GENERAL POST OFFICE",
+    "112": "POST OFFICE SAVING BANK",
+    "113": "PUNJAB AND MAHARASTRA CO. BANK",
+    "114": "AG BANK",
+    "115": "BHAGAYODAY BANK",
+    "116": "NAGRIC BANK",
+    "117": "IDFC FIRST BANK",
+    "118": "RATNAKAR BANK LTD",
+    "135": "EQUITAS",
+    "136": "BANDHAN",
+    "137": "AU SMALL FINANCE",
+    "138": "INDIAN BANK"
+  },
+  "bank_aliases": {
+    "SBI": "17",
+    "STATE BANK OF INDIA": "17",
+    "HDFC": "12",
+    "HDFC BANK": "12",
+    "ICICI": "10",
+    "ICICI BANK": "10",
+    "AXIS": "13",
+    "AXIS BANK": "13",
+    "KOTAK": "15",
+    "KOTAK BANK": "15",
+    "YES BANK": "11",
+    "PNB": "20",
+    "PUNJAB NATIONAL BANK": "20",
+    "BOB": "18",
+    "BANK OF BARODA": "18",
+    "BOI": "19",
+    "BANK OF INDIA": "19",
+    "CANARA": "25",
+    "CANARA BANK": "25",
+    "UNION BANK": "21",
+    "UNION BANK OF INDIA": "21",
+    "IDBI": "14",
+    "IDBI BANK": "14",
+    "CBI": "16",
+    "CBI BANK": "16",
+    "CENTRAL BANK OF INDIA": "16",
+    "INDUSIND": "70",
+    "INDUSIND BANK LTD.": "70",
+    "IDFC": "117",
+    "IDFC FIRST": "117",
+    "IDFC FIRST BANK": "117",
+    "RBL": "118",
+    "RATNAKAR BANK LTD": "118",
+    "FEDERAL BANK": "63",
+    "FERDERAL BANK LTD.": "63",
+    "INDIAN BANK": "32",
+    "INDIAN OVERSEAS BANK": "29",
+    "IOB": "29",
+    "UCO": "102",
+    "UCO BANK": "102",
+    "PUNJAB & SIND BANK": "86",
+    "PSB": "86",
+    "BANK OF MAHARASHTRA": "30",
+    "BANDHAN": "136",
+    "BANDHAN BANK": "136",
+    "AU SMALL FINANCE": "137",
+    "EQUITAS": "135"
+  },
+  "states_correspondence_address_ref_state_id": {
+    "35": "Andaman And Nicobar Islands",
+    "28": "Andhra Pradesh",
+    "12": "Arunachal Pradesh",
+    "18": "Assam",
+    "10": "Bihar",
+    "4": "Chandigarh",
+    "22": "Chhattisgarh",
+    "26": "Dadra And Nagar Haveli",
+    "25": "Daman And Diu",
+    "7": "Delhi",
+    "30": "Goa",
+    "24": "Gujarat",
+    "6": "Haryana",
+    "2": "Himachal Pradesh",
+    "1": "Jammu And Kashmir",
+    "20": "Jharkhand",
+    "29": "Karnataka",
+    "32": "Kerala",
+    "37": "Ladakh",
+    "31": "Lakshadweep",
+    "23": "Madhya Pradesh",
+    "27": "Maharashtra",
+    "14": "Manipur",
+    "17": "Meghalaya",
+    "15": "Mizoram",
+    "13": "Nagaland",
+    "21": "Odisha",
+    "34": "Puducherry",
+    "3": "Punjab",
+    "8": "Rajasthan",
+    "11": "Sikkim",
+    "33": "Tamil Nadu",
+    "36": "Telangana",
+    "16": "Tripura",
+    "9": "Uttar Pradesh",
+    "5": "Uttarakhand",
+    "19": "West Bengal"
+  },
+  "state_aliases": {
+    "DELHI": "7",
+    "NEW DELHI": "7",
+    "NCT OF DELHI": "7",
+    "HARYANA": "6",
+    "HR": "6",
+    "UTTAR PRADESH": "9",
+    "UP": "9",
+    "PUNJAB": "3",
+    "PB": "3",
+    "RAJASTHAN": "8",
+    "RJ": "8",
+    "UTTARAKHAND": "5",
+    "UK": "5",
+    "HIMACHAL PRADESH": "2",
+    "HP": "2",
+    "CHANDIGARH": "4",
+    "MAHARASHTRA": "27",
+    "MH": "27",
+    "KARNATAKA": "29",
+    "KA": "29",
+    "GUJARAT": "24",
+    "GJ": "24",
+    "MADHYA PRADESH": "23",
+    "MP": "23",
+    "BIHAR": "10",
+    "BR": "10",
+    "WEST BENGAL": "19",
+    "WB": "19"
+  },
+  "category_aliases": {
+    "GENERAL": "2",
+    "GEN": "2",
+    "UNRESERVED": "2",
+    "UR": "2",
+    "GENERAL CATEGORY": "2",
+    "SC": "3",
+    "SCHEDULE CASTE": "3",
+    "SCHEDULED CASTE": "3",
+    "ST": "4",
+    "SCHEDULE TRIBE": "4",
+    "SCHEDULED TRIBE": "4",
+    "EX-SERVICEMEN": "7",
+    "ESM": "7",
+    "PWD": "8",
+    "PWBD": "8",
+    "PERSONS WITH DISABILITY(PWD)": "8",
+    "WOMEN": "14",
+    "WOMAN": "14"
+  },
+  "marital_aliases": {
+    "SINGLE": "1",
+    "UNMARRIED": "1",
+    "1": "1",
+    "MARRIED": "2",
+    "2": "2"
+  },
+  "form_field_selectors_and_validation_rules": {
+    "application_form": {
+      "form_selector": "#applicantForm",
+      "submit_button": "#frmApply",
+      "fields": {
+        "applicant_first_name": {
+          "selector": "#applicant_first_name",
+          "name": "applicant_first_name",
+          "type": "text",
+          "maxlength": 50,
+          "rule": "textonlynospace (UPPERCASE letters only, no spaces)"
+        },
+        "applicant_middle_name": {
+          "selector": "#applicant_middle_name",
+          "name": "applicant_middle_name",
+          "type": "text",
+          "maxlength": 50,
+          "rule": "textonlynospace (UPPERCASE letters only, no spaces)"
+        },
+        "applicant_last_name": {
+          "selector": "#applicant_last_name",
+          "name": "applicant_last_name",
+          "type": "text",
+          "maxlength": 50,
+          "rule": "textonlynospace (UPPERCASE letters only, no spaces)"
+        },
+        "gender": {
+          "selector": "input[name='gender']",
+          "name": "gender",
+          "type": "radio",
+          "values": [
+            "M",
+            "F",
+            "T"
+          ]
+        },
+        "nationality": {
+          "selector": "input[name='nationality']",
+          "name": "nationality",
+          "type": "radio",
+          "values": [
+            "1",
+            "2"
+          ],
+          "note": "Must be '1' (Indian)"
+        },
+        "father_name": {
+          "selector": "#father_name",
+          "name": "father_name",
+          "type": "text",
+          "maxlength": 50,
+          "rule": "textonly removeStartSpaces (UPPERCASE + spaces)"
+        },
+        "mother_name": {
+          "selector": "#mother_name",
+          "name": "mother_name",
+          "type": "text",
+          "maxlength": 50,
+          "rule": "textonly removeStartSpaces (UPPERCASE + spaces)"
+        },
+        "marital_status": {
+          "selector": "#marital_status",
+          "name": "marital_status",
+          "type": "select",
+          "values": {
+            "1": "Single",
+            "2": "Married"
+          }
+        },
+        "spouse_name": {
+          "selector": "#spouse_name",
+          "name": "spouse_name",
+          "type": "text",
+          "maxlength": 50,
+          "rule": "Required only if marital_status == '2'. textonly removeStartSpaces"
+        },
+        "dob": {
+          "selector": "#dob",
+          "name": "dob",
+          "type": "text (readonly)",
+          "format": "DD/MM/YYYY"
+        },
+        "pan": {
+          "selector": "#pan",
+          "name": "pan",
+          "type": "text (readonly)",
+          "maxlength": 10,
+          "note": "Must match loggedInUserPan on page (e.g. DWJPA7740D)"
+        },
+        "aadhar": {
+          "selector": "#aadhar",
+          "name": "aadhar",
+          "type": "text",
+          "maxlength": 12,
+          "rule": "numbersonly (exact 12 digits)"
+        },
+        "ref_category_id": {
+          "selector": "#ref_category_id",
+          "name": "ref_category_id",
+          "type": "select",
+          "note": "Triggers ToggleCheckbox(this.value)"
+        },
+        "email_id": {
+          "selector": "#email_id",
+          "name": "email_id",
+          "type": "text (readonly)"
+        },
+        "mobile": {
+          "selector": "#mobile",
+          "name": "mobile",
+          "type": "text (readonly)",
+          "maxlength": 10
+        },
+        "std_code": {
+          "selector": "#std_code",
+          "name": "std_code",
+          "type": "text",
+          "minlength": 3,
+          "maxlength": 5,
+          "rule": "numbersonly"
+        },
+        "phone": {
+          "selector": "#phone",
+          "name": "phone",
+          "type": "text",
+          "maxlength": 8,
+          "rule": "numbersonly"
+        },
+        "para_type": {
+          "selector": "#para_type",
+          "name": "para_type",
+          "type": "select",
+          "values": [
+            "1a",
+            "1b"
+          ],
+          "note": "Triggers toggleParaDocuments(this.value)"
+        },
+        "bank_id": {
+          "selector": "select[name='bank_id']",
+          "name": "bank_id",
+          "type": "select"
+        },
+        "branch": {
+          "selector": "#branch",
+          "name": "branch",
+          "type": "text",
+          "maxlength": 50,
+          "rule": "textonly removeStartSpaces (UPPERCASE letters & spaces ONLY - no digits/hyphens)"
+        },
+        "ifsc_code": {
+          "selector": "#ifsc_code",
+          "name": "ifsc_code",
+          "type": "text",
+          "maxlength": 11,
+          "rule": "alphanumericnospace (11 chars, UPPERCASE)"
+        },
+        "bank_account_number": {
+          "selector": "#bank_account_number",
+          "name": "bank_account_number",
+          "type": "text",
+          "minlength": 10,
+          "maxlength": 16,
+          "rule": "numbersonly (10 to 16 digits)"
+        },
+        "is_add_joint": {
+          "selector": "input[name='is_add_joint']",
+          "name": "is_add_joint",
+          "type": "radio",
+          "values": [
+            "0",
+            "1"
+          ]
+        },
+        "correspondence_address_house_no": {
+          "selector": "#correspondence_address_house_no",
+          "name": "correspondence_address_house_no",
+          "type": "text",
+          "maxlength": 50,
+          "rule": "textonlyaddress (UPPERCASE, no @,#,$,%,^,*,:,;,\",')"
+        },
+        "correspondence_address_street": {
+          "selector": "#correspondence_address_street",
+          "name": "correspondence_address_street",
+          "type": "text",
+          "maxlength": 50,
+          "rule": "textonlyaddress"
+        },
+        "correspondence_address_area": {
+          "selector": "#correspondence_address_area",
+          "name": "correspondence_address_area",
+          "type": "text",
+          "maxlength": 50,
+          "rule": "textonlyaddress"
+        },
+        "correspondence_address_town": {
+          "selector": "#correspondence_address_town",
+          "name": "correspondence_address_town",
+          "type": "text",
+          "maxlength": 50,
+          "rule": "textonlyaddress"
+        },
+        "correspondence_address_ref_state_id": {
+          "selector": "#correspondence_address_ref_state_id",
+          "name": "correspondence_address_ref_state_id",
+          "type": "select",
+          "note": "Triggers get_district(this) AJAX POST to /user/ajax/district and auto-sets region radio"
+        },
+        "correspondence_address_ref_district_id": {
+          "selector": "#locality",
+          "name": "correspondence_address_ref_district_id",
+          "type": "select (AJAX populated)",
+          "note": "Populated asynchronously after State selection"
+        },
+        "correspondence_address_pin": {
+          "selector": "#correspondence_address_pin",
+          "name": "correspondence_address_pin",
+          "type": "text",
+          "minlength": 6,
+          "maxlength": 6,
+          "rule": "numbersonly (6 digits)"
+        },
+        "region": {
+          "selector": "input[name='region']",
+          "name": "region",
+          "type": "radio",
+          "values": {
+            "1": "Delhi",
+            "2": "Outside Delhi"
+          }
+        },
+        "acknowledge": {
+          "selector": "#acknowledge",
+          "name": "acknowledge",
+          "type": "checkbox",
+          "value": "yes"
+        }
+      }
+    },
+    "profile_edit_form": {
+      "url": "https://eservices.dda.org.in/user/profile",
+      "fields": {
+        "name": "Name (Readonly / Profile Name)",
+        "pan": "PAN Card (Readonly)",
+        "dob": "Date of Birth* (DD/MM/YYYY)",
+        "gender": "Gender (M / F)",
+        "residential_address": "Residential Address (Special chars . , ( ) & / @ # $ % * ? : - allowed)",
+        "residential_pin": "Residential Pin (6 digits)",
+        "correspondence_address_house_no": "Correspondence House No.",
+        "correspondence_address_street": "Correspondence Street",
+        "correspondence_address_area": "Correspondence Area",
+        "correspondence_address_town": "Correspondence Town",
+        "correspondence_address_pin": "Correspondence Pin (6 digits)",
+        "aadhar": "Aadhar (12 digits)",
+        "email_id": "Email ID.",
+        "mobile": "Mobile Number (10 digits)",
+        "depositer_name": "Depositer Name"
+      }
+    }
+  }
+}
