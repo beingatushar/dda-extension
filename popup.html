@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DDA Profile Autofill</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="header">
+    <div class="title-row">
+      <span class="logo-badge">DDA</span>
+      <div>
+        <h1>DDA Form Autofill</h1>
+        <p id="detectedBanner" class="detected-text">Scanning page header...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label for="profileSelect" class="field-label">Select Profile Folder (<code>profiles/&lt;name&gt;/</code>)</label>
+    <div class="select-row">
+      <select id="profileSelect"></select>
+      <button id="refreshBtn" title="Reload profile JSON" class="icon-btn">&#x21bb;</button>
+    </div>
+    <div class="add-folder-row">
+      <input type="text" id="customFolderInput" placeholder="Add folder name (e.g. rahul)" />
+      <button id="addFolderBtn" class="secondary-btn">+ Add</button>
+    </div>
+  </div>
+
+  <div class="card preview-card" id="profilePreviewCard">
+    <div class="preview-header">
+      <span id="profileSummaryTitle">Profile Data Preview</span>
+      <span id="profileStatusBadge" class="badge badge-ok">Ready</span>
+    </div>
+    <div id="profileDetailsList" class="details-grid"></div>
+    <div id="filesSection" class="files-section">
+      <div class="sub-label">Documents in Folder:</div>
+      <ul id="filesList" class="files-list"></ul>
+    </div>
+  </div>
+
+  <div class="options-row">
+    <label class="checkbox-label" title="Automatically fill the form as soon as you click the extension icon">
+      <input type="checkbox" id="autoFillOnOpen">
+      Auto-fill immediately when extension is clicked
+    </label>
+  </div>
+
+  <button id="fillBtn" class="primary-btn">⚡ Fill DDA Form Now</button>
+  <div id="statusBox" class="status-box" style="display:none;"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
