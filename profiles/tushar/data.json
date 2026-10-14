@@ -33,9 +33,10 @@
   "correspondence_address_street": "GH 6 WHITE APARTMENTS",
   "correspondence_address_area": "PASCHIM VIHAR",
   "correspondence_address_town": "DELHI",
-  "correspondence_address_ref_state_id": "11",
+  "correspondence_address_ref_state_id": "7",
   "correspondence_address_state": "Delhi",
-  "correspondence_address_district": "WEST",
+  "correspondence_address_ref_district_id":"96",
+  "correspondence_address_district": "WEST DISTRICT",
   "correspondence_address_pin": "110087",
   "region": "1",
   "acknowledge": true
