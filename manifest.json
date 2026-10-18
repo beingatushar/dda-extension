@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "DDA Form Profile Autofill",
-  "version": "1.0.0",
-  "description": "Auto-detects logged-in profile (e.g., Hi, Tushar) or lets you pick a profile folder to autofill all DDA form fields and upload documents.",
+  "version": "1.1.0",
+  "description": "Auto-detects logged-in profile (e.g., Hi, Tushar) or lets you pick a profile folder to autofill all DDA form fields.",
   "permissions": [
     "activeTab",
     "scripting",
@@ -45,7 +45,8 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "profiles/*"
+        "profiles/*",
+        "dda_reference_memory.json"
       ],
       "matches": [
         "<all_urls>"

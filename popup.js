@@ -14,7 +14,8 @@ const statusBox = document.getElementById('statusBox');
 
 let currentProfileName = '';
 let currentProfileData = null;
-let currentLoadedFiles = {}; // { key: { fileName, mimeType, base64, sizeKB } }
+let currentLoadedFiles = {};
+let referenceMemory = null;
 let activeTabId = null;
 
 function showStatus(msg, isError = false) {
@@ -51,8 +52,21 @@ async function checkProfileExists(folderName) {
   }
 }
 
+async function loadReferenceMemory() {
+  if (referenceMemory) return referenceMemory;
+  try {
+    const res = await fetch(chrome.runtime.getURL('dda_reference_memory.json'), { cache: 'no-store' });
+    if (res.ok) {
+      referenceMemory = await res.json();
+    }
+  } catch (e) {
+    console.warn('Could not load dda_reference_memory.json:', e);
+  }
+  return referenceMemory || {};
+}
+
 async function loadProfilesList() {
-  let profiles = ['tushar'];
+  let profiles = ['tushar', 'preeti', 'pankaj', 'meera', 'tarun'];
   try {
     const res = await fetch(chrome.runtime.getURL('profiles/profiles.json'), { cache: 'no-store' });
     if (res.ok) {
@@ -69,7 +83,7 @@ async function loadProfilesList() {
   if (Array.isArray(stored.customProfiles)) {
     for (const p of stored.customProfiles) {
       const clean = String(p).trim().toLowerCase();
-      if (clean && !profiles.includes(clean)) {
+      if (clean && clean !== 'sample_other' && !profiles.includes(clean)) {
         profiles.push(clean);
       }
     }
@@ -93,7 +107,6 @@ async function detectPageUser(tabId) {
     });
     if (results && results[0] && results[0].result) {
       const { rawText, hasForm, firstNameVal } = results[0].result;
-      // Match "Hi, Tushar" -> "tushar"
       let detectedName = '';
       if (rawText) {
         const match = rawText.match(/Hi\s*,\s*([A-Za-z0-9_-]+)/i);
@@ -130,26 +143,24 @@ async function loadProfileFolder(folderName) {
     const data = await res.json();
     currentProfileData = data;
 
-    // Render summary preview
     const fullName = [data.applicant_first_name, data.applicant_middle_name, data.applicant_last_name]
       .filter(Boolean).join(' ') || folderName.toUpperCase();
     const catMap = {
       "2": "General", "3": "SC", "4": "ST", "7": "Ex-Servicemen", "8": "PwD", "14": "Women"
     };
-    const paraLabel = data.para_type ? `Para ${data.para_type.toUpperCase()}` : 'N/A';
+    const isComplete = Boolean(data.father_name && data.bank_account_number && data.ifsc_code && data.correspondence_address_pin);
 
     profileDetailsList.innerHTML = `
       <div><strong>Name:</strong> ${fullName}</div>
-      <div><strong>Father:</strong> ${data.father_name || '-'}</div>
+      <div><strong>Father:</strong> ${data.father_name || '<span style="color:#b91c1c">Missing</span>'}</div>
       <div><strong>Category:</strong> ${catMap[String(data.ref_category_id)] || data.ref_category_id || '-'}</div>
-      <div><strong>Eligibility:</strong> ${paraLabel}</div>
-      <div><strong>Bank A/c:</strong> ${data.bank_account_number || '-'}</div>
-      <div><strong>IFSC:</strong> ${data.ifsc_code || '-'}</div>
-      <div><strong>District:</strong> ${data.correspondence_address_district || '-'}</div>
-      <div><strong>Pincode:</strong> ${data.correspondence_address_pin || '-'}</div>
+      <div><strong>Bank:</strong> ${data.bank_name || data.bank_id || '<span style="color:#b91c1c">Missing</span>'}</div>
+      <div><strong>Bank A/c:</strong> ${data.bank_account_number || '<span style="color:#b91c1c">Missing</span>'}</div>
+      <div><strong>IFSC:</strong> ${data.ifsc_code || '<span style="color:#b91c1c">Missing</span>'}</div>
+      <div><strong>District:</strong> ${data.correspondence_address_district || '<span style="color:#b91c1c">Missing</span>'}</div>
+      <div><strong>Pincode:</strong> ${data.correspondence_address_pin || '<span style="color:#b91c1c">Missing</span>'}</div>
     `;
 
-    // Determine which files are referenced by this profile
     const fileMappings = [];
     const docs = data.documents || {};
 
@@ -179,25 +190,6 @@ async function loadProfileFolder(folderName) {
       } else if (String(docs.emp_id_card_certificate_1b) === '2' && docs.emp_certificate_1b_file) {
         fileMappings.push({ key: 'emp_certificate_1b', label: 'Employer Cert (1b)', file: docs.emp_certificate_1b_file });
       }
-    }
-
-    if (docs.applicant_photograph_file) {
-      fileMappings.push({ key: 'photograph', label: 'Applicant Photo', file: docs.applicant_photograph_file });
-    }
-    if (docs.applicant_signature_file) {
-      fileMappings.push({ key: 'signature', label: 'Applicant Signature', file: docs.applicant_signature_file });
-    }
-
-    if (String(data.is_add_joint) === '1' && Array.isArray(data.joint_applicants)) {
-      data.joint_applicants.forEach((ja, idx) => {
-        const num = idx + 1;
-        if (ja.photograph_file) {
-          fileMappings.push({ key: `joint_photo_${num}`, label: `Joint #${num} Photo`, file: ja.photograph_file });
-        }
-        if (ja.signature_file) {
-          fileMappings.push({ key: `joint_sign_${num}`, label: `Joint #${num} Sign`, file: ja.signature_file });
-        }
-      });
     }
 
     let allFilesOk = true;
@@ -230,38 +222,112 @@ async function loadProfileFolder(folderName) {
     }
 
     if (fileMappings.length === 0) {
-      filesList.innerHTML = '<li><span>No file uploads configured</span></li>';
+      filesList.innerHTML = '<li><span>No eligibility document uploads needed</span></li>';
     }
 
-    profileStatusBadge.textContent = allFilesOk ? `Ready (${folderName})` : 'Check Files';
-    profileStatusBadge.className = 'badge ' + (allFilesOk ? 'badge-ok' : 'badge-error');
+    const badgeReady = isComplete && allFilesOk;
+    profileStatusBadge.textContent = badgeReady ? `Ready (${folderName})` : 'Incomplete Data';
+    profileStatusBadge.className = 'badge ' + (badgeReady ? 'badge-ok' : 'badge-error');
     fillBtn.textContent = `⚡ Fill DDA Form (${folderName.toUpperCase()})`;
     fillBtn.disabled = false;
     return true;
   } catch (err) {
     profileStatusBadge.textContent = 'Missing JSON';
     profileStatusBadge.className = 'badge badge-error';
-    profileDetailsList.innerHTML = `<div style="grid-column: 1 / -1; color:#b91c1c;">Could not load <code>profiles/${folderName}/data.json</code>. Make sure the folder and file exist inside the extension directory.</div>`;
+    profileDetailsList.innerHTML = `<div style="grid-column: 1 / -1; color:#b91c1c;">Could not load <code>profiles/${folderName}/data.json</code>.</div>`;
     fillBtn.disabled = true;
     return false;
   }
 }
 
 // Function injected directly into the DDA page's MAIN world
-function fillDDAFormInMainWorld(data, filesMap) {
-  const form = document.getElementById('applicantForm');
-  if (!form) {
-    return { ok: false, error: 'DDA Application Form (#applicantForm) was not found on this page.' };
+function fillDDAFormInMainWorld(data, filesMap, refMemory) {
+  refMemory = refMemory || {};
+  const bankAliases = refMemory.bank_aliases || {};
+  const stateAliases = refMemory.state_aliases || {};
+  const categoryAliases = refMemory.category_aliases || {};
+  const maritalAliases = refMemory.marital_aliases || {};
+
+  // Normalize aliases using dda_reference_memory.json
+  if (data.marital_status) {
+    const mKey = String(data.marital_status).trim().toUpperCase();
+    if (maritalAliases[mKey]) data.marital_status = maritalAliases[mKey];
+  }
+  if (data.ref_category_id) {
+    const cKey = String(data.ref_category_id).trim().toUpperCase();
+    if (categoryAliases[cKey]) data.ref_category_id = categoryAliases[cKey];
+  }
+  if (data.bank_id || data.bank_name) {
+    const bKey = String(data.bank_id || data.bank_name).trim().toUpperCase();
+    if (bankAliases[bKey]) data.bank_id = bankAliases[bKey];
+  }
+  if (data.correspondence_address_ref_state_id || data.correspondence_address_state) {
+    const sKey = String(data.correspondence_address_ref_state_id || data.correspondence_address_state).trim().toUpperCase();
+    if (stateAliases[sKey]) data.correspondence_address_ref_state_id = stateAliases[sKey];
   }
 
-  // 1. Unlock right-click and keyboard shortcuts (Ctrl+V, F12, etc.)
+  // Unlock right-click and keyboard shortcuts (Ctrl+V, F12, etc.)
   document.onkeydown = null;
   const $ = window.jQuery || window.$;
   if ($) {
     $('body').off('contextmenu');
   }
 
-  // Helper to convert base64 to File and attach via DataTransfer
+  const form = document.getElementById('applicantForm');
+
+  // Support Profile Edit form (https://eservices.dda.org.in/user/profile) if #applicantForm is not on this page
+  if (!form) {
+    const fillByLabelOrName = (selectors, labelKeywords, val) => {
+      if (val === undefined || val === null || val === '') return false;
+      for (const sel of selectors) {
+        const el = document.querySelector(sel);
+        if (el && !el.readOnly && !el.disabled) {
+          el.value = String(val);
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+          return true;
+        }
+      }
+      const labels = Array.from(document.querySelectorAll('label'));
+      for (const lbl of labels) {
+        const txt = lbl.textContent.trim().toUpperCase();
+        if (labelKeywords.some(kw => txt.includes(kw))) {
+          const group = lbl.closest('.form-group, .col-12, .col-md-6, .col-md-4, div');
+          const inp = group ? group.querySelector('input:not([type="hidden"]):not([readonly]), textarea, select') : null;
+          if (inp) {
+            inp.value = String(val);
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+            inp.dispatchEvent(new Event('change', { bubbles: true }));
+            return true;
+          }
+        }
+      }
+      return false;
+    };
+
+    let filledCount = 0;
+    const fullName = [data.applicant_first_name, data.applicant_middle_name, data.applicant_last_name].filter(Boolean).join(' ');
+    if (fillByLabelOrName(['input[name="name"]', '#name'], ['NAME'], fullName)) filledCount++;
+    if (fillByLabelOrName(['input[name="dob"]', '#dob'], ['DATE OF BIRTH'], data.dob)) filledCount++;
+    if (fillByLabelOrName(['input[name="residential_address"]', '#residential_address', 'textarea[name="residential_address"]'], ['RESIDENTIAL ADDRESS'], data.residential_address)) filledCount++;
+    if (fillByLabelOrName(['input[name="residential_pin"]', '#residential_pin'], ['RESIDENTIAL PIN'], data.residential_pin)) filledCount++;
+    if (fillByLabelOrName(['#correspondence_address_house_no', 'input[name="correspondence_address_house_no"]', 'input[name="house_no"]'], ['CORRESPONDENCE HOUSE'], data.correspondence_address_house_no)) filledCount++;
+    if (fillByLabelOrName(['#correspondence_address_street', 'input[name="correspondence_address_street"]', 'input[name="street"]'], ['CORRESPONDENCE STREET'], data.correspondence_address_street)) filledCount++;
+    if (fillByLabelOrName(['#correspondence_address_area', 'input[name="correspondence_address_area"]', 'input[name="area"]'], ['CORRESPONDENCE AREA'], data.correspondence_address_area)) filledCount++;
+    if (fillByLabelOrName(['#correspondence_address_town', 'input[name="correspondence_address_town"]', 'input[name="town"]'], ['CORRESPONDENCE TOWN'], data.correspondence_address_town)) filledCount++;
+    if (fillByLabelOrName(['#correspondence_address_pin', 'input[name="correspondence_address_pin"]', 'input[name="pin"]'], ['CORRESPONDENCE PIN'], data.correspondence_address_pin)) filledCount++;
+    if (fillByLabelOrName(['#aadhar', 'input[name="aadhar"]'], ['AADHAR', 'AADHAAR'], data.aadhar)) filledCount++;
+    if (fillByLabelOrName(['input[name="depositer_name"]', '#depositer_name', 'input[name="depositor_name"]'], ['DEPOSITER NAME', 'DEPOSITOR NAME'], data.depositer_name || fullName)) filledCount++;
+    if (data.gender) {
+      const gRadio = document.querySelector(`input[type="radio"][name*="gender"][value="${data.gender.toUpperCase()}"]`);
+      if (gRadio) { gRadio.checked = true; gRadio.dispatchEvent(new Event('change', { bubbles: true })); filledCount++; }
+    }
+    if (filledCount > 0) {
+      return { ok: true, mode: 'profile_edit' };
+    }
+    return { ok: false, error: 'DDA Application Form (#applicantForm) was not found on this page.' };
+  }
+
   function attachFileToInput(inputSelector, fileObj) {
     if (!fileObj || !fileObj.base64) return false;
     const input = document.querySelector(inputSelector);
@@ -280,19 +346,16 @@ function fillDDAFormInMainWorld(data, filesMap) {
     dt.items.add(file);
     input.files = dt.files;
 
-    // Trigger both native and jQuery change handlers (runs validateDocWithImages & previewFileLink)
     input.dispatchEvent(new Event('change', { bubbles: true }));
     if ($) $(input).trigger('change');
     return true;
   }
 
-  // Helper to set text or select value and trigger events
   function setFieldValue(selector, val, forceReadonly = false) {
     if (val === undefined || val === null) return false;
     const el = document.querySelector(selector);
     if (!el) return false;
     if (el.readOnly && !forceReadonly && el.value && el.value.trim() !== '') {
-      // Preserve server-populated readonly fields (like PAN/DOB/Mobile/Email) unless empty or forced
       return true;
     }
     el.value = String(val);
@@ -303,28 +366,52 @@ function fillDDAFormInMainWorld(data, filesMap) {
     return true;
   }
 
-  // Helper to select dropdown option by exact value OR by matching option text
   function setSelectByValueOrText(selector, valOrText) {
     if (valOrText === undefined || valOrText === null || valOrText === '') return false;
     const sel = document.querySelector(selector);
     if (!sel) return false;
     const target = String(valOrText).trim().toUpperCase();
+    const targetCore = target.replace(/\s+(DISTRICT|DELHI)$/i, '').trim();
     let matchedValue = null;
 
+    // 1. Exact option value match
     for (const opt of sel.options) {
       if (opt.value.trim().toUpperCase() === target) {
         matchedValue = opt.value;
         break;
       }
     }
+    // 2. Exact option text match
     if (matchedValue === null) {
       for (const opt of sel.options) {
-        if (opt.text.trim().toUpperCase() === target || opt.text.trim().toUpperCase().includes(target)) {
+        if (opt.text.trim().toUpperCase() === target) {
           matchedValue = opt.value;
           break;
         }
       }
     }
+    // 3. Exact core name match after stripping trailing "DISTRICT" or "DELHI" (prevents "NORTH" from matching "NORTH WEST DISTRICT")
+    if (matchedValue === null) {
+      for (const opt of sel.options) {
+        if (!opt.value) continue;
+        const optCore = opt.text.trim().toUpperCase().replace(/\s+(DISTRICT|DELHI)$/i, '').trim();
+        if (optCore === targetCore) {
+          matchedValue = opt.value;
+          break;
+        }
+      }
+    }
+    // 4. Substring fallback
+    if (matchedValue === null) {
+      for (const opt of sel.options) {
+        if (!opt.value) continue;
+        if (opt.text.trim().toUpperCase().includes(target)) {
+          matchedValue = opt.value;
+          break;
+        }
+      }
+    }
+
     if (matchedValue !== null) {
       sel.value = matchedValue;
       sel.dispatchEvent(new Event('change', { bubbles: true }));
@@ -334,7 +421,6 @@ function fillDDAFormInMainWorld(data, filesMap) {
     return false;
   }
 
-  // Helper to check a radio button
   function setRadio(name, val) {
     if (val === undefined || val === null || val === '') return false;
     const radio = document.querySelector(`input[type="radio"][name="${name}"][value="${val}"]`);
@@ -351,7 +437,7 @@ function fillDDAFormInMainWorld(data, filesMap) {
   // ==================== 1. PERSONAL DETAILS ====================
   if (data.applicant_first_name) setFieldValue('#applicant_first_name', data.applicant_first_name.toUpperCase(), forceReadonly);
   if (data.applicant_middle_name !== undefined) setFieldValue('#applicant_middle_name', data.applicant_middle_name.toUpperCase(), true);
-  if (data.applicant_last_name) setFieldValue('#applicant_last_name', data.applicant_last_name.toUpperCase(), forceReadonly);
+  if (data.applicant_last_name !== undefined) setFieldValue('#applicant_last_name', data.applicant_last_name.toUpperCase(), forceReadonly);
 
   if (data.gender) setRadio('gender', data.gender.toUpperCase());
   setRadio('nationality', data.nationality || '1');
@@ -369,7 +455,7 @@ function fillDDAFormInMainWorld(data, filesMap) {
 
   if (data.dob) setFieldValue('#dob', data.dob, forceReadonly);
   if (data.pan) setFieldValue('#pan', data.pan.toUpperCase(), forceReadonly);
-  if (data.aadhar) setFieldValue('#aadhar', data.aadhar, true);
+  if (data.aadhar) setFieldValue('#aadhar', String(data.aadhar).replace(/\D+/g, ''), true);
 
   if (data.ref_category_id) {
     setSelectByValueOrText('#ref_category_id', data.ref_category_id);
@@ -384,11 +470,10 @@ function fillDDAFormInMainWorld(data, filesMap) {
   }
 
   if (data.email_id) setFieldValue('#email_id', data.email_id, forceReadonly);
-  if (data.mobile) setFieldValue('#mobile', data.mobile, forceReadonly);
+  if (data.mobile) setFieldValue('#mobile', String(data.mobile).replace(/\D+/g, ''), forceReadonly);
   if (data.std_code !== undefined) setFieldValue('#std_code', data.std_code, true);
   if (data.phone !== undefined) setFieldValue('#phone', data.phone, true);
 
-  // Optional Applicant Photo & Signature (if active on form)
   if (filesMap.photograph) attachFileToInput('#image', filesMap.photograph);
   if (filesMap.signature) attachFileToInput('#signature', filesMap.signature);
 
@@ -426,7 +511,6 @@ function fillDDAFormInMainWorld(data, filesMap) {
         attachFileToInput('#income_tax_return', filesMap.income_tax_return);
       }
       if (docs.pro_reg_Certificate_issued) {
-        // Select dropdown first (DDA's change listener resets the file input when this dropdown changes)
         setSelectByValueOrText('#pro_reg_Certificate_issued', docs.pro_reg_Certificate_issued);
         if (docs.pro_reg_Certificate_issued === 'other' && docs.other_pro_reg_Certificate_issued) {
           setFieldValue('#other_pro_reg_Certificate_issued', docs.other_pro_reg_Certificate_issued, true);
@@ -448,14 +532,18 @@ function fillDDAFormInMainWorld(data, filesMap) {
 
   // ==================== 3. BANK DETAILS ====================
   if (data.bank_id || data.bank_name) {
-    setSelectByValueOrText('select[name="bank_id"]', data.bank_id || data.bank_name);
+    const matchedBank = setSelectByValueOrText('select[name="bank_id"]', data.bank_id);
+    if (!matchedBank && data.bank_name) {
+      setSelectByValueOrText('select[name="bank_id"]', data.bank_name);
+    }
   }
   if (data.branch !== undefined) {
-    // DDA branch input has class "textonly" (letters and spaces)
-    setFieldValue('#branch', data.branch.toUpperCase(), true);
+    // Strip hyphens/punctuation so DDA's .textonly validation rule never rejects the branch name
+    const cleanBranch = String(data.branch).toUpperCase().replace(/[^A-Z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    setFieldValue('#branch', cleanBranch, true);
   }
   if (data.ifsc_code !== undefined) {
-    setFieldValue('#ifsc_code', data.ifsc_code.toUpperCase().replace(/\s+/g, ''), true);
+    setFieldValue('#ifsc_code', String(data.ifsc_code).toUpperCase().replace(/\s+/g, ''), true);
   }
   if (data.bank_account_number !== undefined) {
     setFieldValue('#bank_account_number', String(data.bank_account_number).replace(/\D+/g, ''), true);
@@ -464,65 +552,7 @@ function fillDDAFormInMainWorld(data, filesMap) {
   // ==================== 4. JOINT APPLICANT DETAILS ====================
   const isAddJoint = String(data.is_add_joint || '0');
   setRadio('is_add_joint', isAddJoint);
-  if (isAddJoint === '1' && Array.isArray(data.joint_applicants) && data.joint_applicants.length > 0) {
-    if ($) $('.jointapp').show();
-    const existingRows = document.querySelectorAll('.jointapp .joint_applicant');
-    // Remove extra rows if page was previously filled
-    for (let i = existingRows.length - 1; i >= 1; i--) {
-      const remBtn = existingRows[i].querySelector('.remove_button_joint_applicant');
-      if (remBtn) remBtn.click();
-    }
-
-    data.joint_applicants.slice(0, 3).forEach((ja, index) => {
-      const num = index + 1;
-      if (num > 1) {
-        // Ensure hidden photo/sign flags on prior row don't block clicking .add_joint_applicatnt
-        const prevPhotoFlag = document.getElementById(`hphoto${num - 1}`);
-        const prevSignFlag = document.getElementById(`hsign${num - 1}`);
-        if (prevPhotoFlag && !prevPhotoFlag.value) prevPhotoFlag.value = '1';
-        if (prevSignFlag && !prevSignFlag.value) prevSignFlag.value = '1';
-        const addBtn = document.querySelector('.add_joint_applicatnt');
-        if (addBtn) addBtn.click();
-      }
-
-      // Find the row's dynamic index (autoid)
-      const rows = document.querySelectorAll('.jointapp .joint_applicant');
-      const currentRow = rows[index];
-      if (!currentRow) return;
-      const rowIdAttr = currentRow.id || `joint_applicant_${num}`;
-      const autoId = rowIdAttr.replace('joint_applicant_', '') || String(num);
-
-      setFieldValue(`#joint_applicant_first_name_${autoId}`, (ja.first_name || '').toUpperCase(), true);
-      setFieldValue(`#joint_applicant_middle_name_${autoId}`, (ja.middle_name || '').toUpperCase(), true);
-      setFieldValue(`#joint_applicant_last_name_${autoId}`, (ja.last_name || '').toUpperCase(), true);
-      setSelectByValueOrText(`#joint_applicant_relation_${autoId}`, ja.relation);
-      if (ja.gender) setRadio(`joint_applicant[${autoId}][gender]`, ja.gender.toUpperCase());
-      setFieldValue(`#joint_applicant_father_name_${autoId}`, (ja.father_name || '').toUpperCase(), true);
-      setFieldValue(`#joint_applicant_mother_name_${autoId}`, (ja.mother_name || '').toUpperCase(), true);
-
-      if (ja.marital_status) {
-        setSelectByValueOrText(`#joint_applicant_marital_status_${autoId}`, ja.marital_status);
-        if (String(ja.marital_status) === '2') {
-          setFieldValue(`#joint_applicant_spouse_name_${autoId}`, (ja.spouse_name || '').toUpperCase(), true);
-        }
-      }
-      if (ja.dob) setFieldValue(`#joint_applicant_dob_${autoId}`, ja.dob, true);
-      if (ja.pan) setFieldValue(`#joint_applicant_pan_${autoId}`, ja.pan.toUpperCase(), true);
-      if (ja.aadhar) setFieldValue(`#joint_applicant_aadhar_${autoId}`, ja.aadhar, true);
-      if (ja.ref_category_id) setSelectByValueOrText(`#joint_applicant_ref_category_id_${autoId}`, ja.ref_category_id);
-      if (ja.email) setFieldValue(`#joint_applicant_email_${autoId}`, ja.email, true);
-      if (ja.mobile) setFieldValue(`#joint_applicant_mobile_${autoId}`, ja.mobile, true);
-      if (ja.std_code) setFieldValue(`#joint_applicant_std_code_${autoId}`, ja.std_code, true);
-      if (ja.phone) setFieldValue(`#joint_applicant_phone_${autoId}`, ja.phone, true);
-
-      if (filesMap[`joint_photo_${num}`]) {
-        attachFileToInput(`#joint_applicant_photograph_${autoId}`, filesMap[`joint_photo_${num}`]);
-      }
-      if (filesMap[`joint_sign_${num}`]) {
-        attachFileToInput(`#joint_applicant_signature_${autoId}`, filesMap[`joint_sign_${num}`]);
-      }
-    });
-  } else {
+  if (isAddJoint !== '1') {
     if ($) $('.jointapp').hide();
   }
 
@@ -544,28 +574,30 @@ function fillDDAFormInMainWorld(data, filesMap) {
   }
 
   const targetState = data.correspondence_address_ref_state_id || data.correspondence_address_state;
-  const targetDistrict = data.correspondence_address_ref_district_id || data.correspondence_address_district;
+  const targetDistrictId = data.correspondence_address_ref_district_id;
+  const targetDistrictText = data.correspondence_address_district;
 
   if (targetState) {
     const stateEl = document.getElementById('correspondence_address_ref_state_id');
     if (stateEl) {
       setSelectByValueOrText('#correspondence_address_ref_state_id', targetState);
-      // Trigger AJAX district fetch if not already triggered by native onchange
       if (typeof window.get_district === 'function') {
         window.get_district(stateEl);
       }
 
-      if (targetDistrict) {
+      if (targetDistrictId || targetDistrictText) {
         let attempts = 0;
-        const maxAttempts = 50; // Poll up to 5 seconds for AJAX district response
+        const maxAttempts = 50;
         const selectDistrictWhenReady = () => {
           const localityEl = document.getElementById('locality');
           if (!localityEl) return;
           if (localityEl.options.length > 1) {
-            const matched = setSelectByValueOrText('#locality', targetDistrict);
-            if (!matched) {
-              // If district name is not in options, add or select first non-empty option if needed
-              console.warn('District not matched in AJAX list:', targetDistrict);
+            let matched = false;
+            if (targetDistrictId) {
+              matched = setSelectByValueOrText('#locality', targetDistrictId);
+            }
+            if (!matched && targetDistrictText) {
+              matched = setSelectByValueOrText('#locality', targetDistrictText);
             }
             return;
           }
@@ -573,10 +605,9 @@ function fillDDAFormInMainWorld(data, filesMap) {
           if (attempts < maxAttempts) {
             setTimeout(selectDistrictWhenReady, 100);
           } else {
-            // Fallback for offline local HTML testing where AJAX cannot reach eservices.dda.org.in
             const opt = document.createElement('option');
-            opt.value = String(data.correspondence_address_ref_district_id || '1');
-            opt.textContent = String(data.correspondence_address_district || targetDistrict);
+            opt.value = String(targetDistrictId || '96');
+            opt.textContent = String(targetDistrictText || 'WEST DISTRICT');
             localityEl.appendChild(opt);
             setSelectByValueOrText('#locality', opt.value);
           }
@@ -606,15 +637,16 @@ async function runAutofill() {
   fillBtn.disabled = true;
   fillBtn.textContent = 'Filling Form...';
   try {
+    const refMem = await loadReferenceMemory();
     const results = await chrome.scripting.executeScript({
       target: { tabId: activeTabId },
       world: 'MAIN',
       func: fillDDAFormInMainWorld,
-      args: [currentProfileData, currentLoadedFiles]
+      args: [currentProfileData, currentLoadedFiles, refMem]
     });
     const res = results && results[0] ? results[0].result : null;
     if (res && res.ok) {
-      showStatus(`✓ Filled form and attached ${Object.keys(currentLoadedFiles).length} document(s) from profiles/${currentProfileName}/!`);
+      showStatus(`✓ Filled form from profiles/${currentProfileName}/data.json!`);
     } else {
       showStatus(res && res.error ? res.error : 'Could not fill form on this tab.', true);
     }
@@ -647,7 +679,6 @@ async function initPopup() {
     detectedBanner.textContent = 'Open the DDA Application Form tab to autofill';
   }
 
-  // Populate dropdown
   profileSelect.innerHTML = '';
   for (const p of profiles) {
     const opt = document.createElement('option');
@@ -656,13 +687,11 @@ async function initPopup() {
     profileSelect.appendChild(opt);
   }
 
-  // Auto-select detected profile if available, otherwise first profile
   const initialProfile = (detectedName && profiles.includes(detectedName)) ? detectedName : profiles[0];
   profileSelect.value = initialProfile;
 
   const loadedOk = await loadProfileFolder(initialProfile);
 
-  // If user enabled "Auto-fill immediately when extension is clicked" and form is present, run automatically!
   if (loadedOk && hasForm && autoFillOnOpen.checked) {
     await runAutofill();
   }
