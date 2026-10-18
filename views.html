@@ -60,7 +60,11 @@
             <div class="flex items-center space-x-2 sm:space-x-4">
                 <!-- View Mode Switcher -->
                 <div class="bg-slate-100 dark:bg-slate-700 p-1 rounded-lg flex items-center space-x-1 text-sm font-medium">
-                    <button id="btn-view-form" onclick="setViewMode('form')" class="flex items-center space-x-1 px-3 py-1.5 rounded-md transition-all shadow-sm bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400">
+                    <button id="btn-view-split" onclick="setViewMode('split')" class="flex items-center space-x-1 px-3 py-1.5 rounded-md transition-all shadow-sm bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400">
+                        <i data-lucide="columns" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Split View</span>
+                    </button>
+                    <button id="btn-view-form" onclick="setViewMode('form')" class="flex items-center space-x-1 px-3 py-1.5 rounded-md transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
                         <i data-lucide="layout-grid" class="w-4 h-4"></i>
                         <span class="hidden sm:inline">Form View</span>
                     </button>
@@ -86,23 +90,34 @@
             <!-- Sidebar Controls -->
             <aside class="lg:col-span-1 space-y-4">
                 <!-- Profile Selector Box -->
-                <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
-                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Preset Profiles</label>
-                    <select id="profile-select" onchange="loadPresetProfile(this.value)" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                        <option value="varun">profiles/varun.json</option>
-                        <option value="sagari">profiles/sagari.json</option>
-                        <option value="brijesh">profiles/brijesh.json</option>
-                    </select>
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Preset Profiles</label>
+                        <select id="profile-select" onchange="loadPresetProfile(this.value)" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="varun">profiles/varun.json</option>
+                            <option value="sagari">profiles/sagari.json</option>
+                            <option value="brijesh">profiles/brijesh.json</option>
+                        </select>
+                    </div>
 
-                    <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700 space-y-2">
-                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Actions</label>
+                    <!-- Search / Filter Fields -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Search Fields</label>
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                            <input type="text" id="field-search-input" oninput="filterFields(this.value)" placeholder="Filter form fields..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg pl-9 pr-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 dark:border-slate-700 space-y-2">
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Actions & Files</label>
                         
-                        <!-- Upload File Button -->
-                        <label class="flex items-center justify-center space-x-2 w-full py-2 px-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer text-sm font-medium transition">
-                            <i data-lucide="upload" class="w-4 h-4"></i>
-                            <span>Import JSON File</span>
-                            <input type="file" accept=".json" onchange="handleFileUpload(event)" class="hidden">
-                        </label>
+                        <!-- Drag & Drop Zone / Upload File Button -->
+                        <div id="drop-zone" class="border-2 border-dashed border-slate-300 dark:border-slate-600 hover:border-brand-500 dark:hover:border-brand-400 rounded-xl p-3 text-center transition cursor-pointer bg-slate-50/50 dark:bg-slate-900/50" onclick="document.getElementById('file-upload-input').click()">
+                            <i data-lucide="file-up" class="w-6 h-6 text-brand-500 mx-auto mb-1"></i>
+                            <p class="text-xs font-medium text-slate-700 dark:text-slate-300">Drop `.json` file here or <span class="text-brand-600 dark:text-brand-400 underline">browse</span></p>
+                            <input id="file-upload-input" type="file" accept=".json" onchange="handleFileUpload(event)" class="hidden">
+                        </div>
 
                         <!-- Copy JSON -->
                         <button onclick="copyToClipboard()" class="flex items-center justify-center space-x-2 w-full py-2 px-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg text-sm font-medium transition">
@@ -125,12 +140,12 @@
                     </div>
                     <div>
                         <p id="status-title" class="text-xs font-bold text-emerald-800 dark:text-emerald-300">Valid JSON Schema</p>
-                        <p id="status-desc" class="text-[11px] text-emerald-600 dark:text-emerald-400">Ready to save or edit</p>
+                        <p id="status-desc" class="text-[11px] text-emerald-600 dark:text-emerald-400">Live dynamic sync enabled</p>
                     </div>
                 </div>
             </aside>
 
-            <!-- Main Display Area (Form or Raw JSON) -->
+            <!-- Main Display Area -->
             <section class="lg:col-span-3">
 
                 <!-- Toast Notification -->
@@ -139,188 +154,198 @@
                     <span id="toast-message">Notification</span>
                 </div>
 
-                <!-- FORM VIEW -->
-                <div id="view-form-container" class="space-y-6">
+                <!-- FLEX LAYOUT FOR SPLIT / FORM / RAW VIEWS -->
+                <div id="content-layout" class="grid grid-cols-1 xl:grid-cols-2 gap-6">
 
-                    <!-- Personal Information -->
-                    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
-                        <h2 class="text-base font-semibold text-slate-900 dark:text-white flex items-center space-x-2 mb-4 pb-2 border-b border-slate-100 dark:border-slate-700">
-                            <i data-lucide="user" class="w-4 h-4 text-brand-500"></i>
-                            <span>Personal Details</span>
-                        </h2>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">First Name</label>
-                                <input type="text" data-field="applicant_first_name" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
+                    <!-- FORM VIEW CONTAINER -->
+                    <div id="view-form-container" class="space-y-6">
+
+                        <!-- Personal Information -->
+                        <div class="form-section bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
+                            <h2 class="text-base font-semibold text-slate-900 dark:text-white flex items-center space-x-2 mb-4 pb-2 border-b border-slate-100 dark:border-slate-700">
+                                <i data-lucide="user" class="w-4 h-4 text-brand-500"></i>
+                                <span>Personal Details</span>
+                            </h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="field-item" data-field-name="applicant_first_name">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">First Name</label>
+                                    <input type="text" data-field="applicant_first_name" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="applicant_middle_name">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Middle Name</label>
+                                    <input type="text" data-field="applicant_middle_name" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="applicant_last_name">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Last Name</label>
+                                    <input type="text" data-field="applicant_last_name" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="gender">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Gender</label>
+                                    <select data-field="gender" onchange="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                        <option value="M">Male (M)</option>
+                                        <option value="F">Female (F)</option>
+                                        <option value="O">Other (O)</option>
+                                    </select>
+                                </div>
+                                <div class="field-item" data-field-name="dob">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Date of Birth (DD/MM/YYYY)</label>
+                                    <input type="text" data-field="dob" oninput="updateField(this)" placeholder="DD/MM/YYYY" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="marital_status">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Marital Status</label>
+                                    <select data-field="marital_status" onchange="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                        <option value="1">Unmarried (1)</option>
+                                        <option value="2">Married (2)</option>
+                                    </select>
+                                </div>
+                                <div class="field-item" data-field-name="father_name">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Father's Name</label>
+                                    <input type="text" data-field="father_name" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="mother_name">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Mother's Name</label>
+                                    <input type="text" data-field="mother_name" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item md:col-span-2" data-field-name="spouse_name">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Spouse Name</label>
+                                    <input type="text" data-field="spouse_name" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
                             </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Middle Name</label>
-                                <input type="text" data-field="applicant_middle_name" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
+                        </div>
+
+                        <!-- Identity & Contact Information -->
+                        <div class="form-section bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
+                            <h2 class="text-base font-semibold text-slate-900 dark:text-white flex items-center space-x-2 mb-4 pb-2 border-b border-slate-100 dark:border-slate-700">
+                                <i data-lucide="id-card" class="w-4 h-4 text-brand-500"></i>
+                                <span>Identity & Contact Details</span>
+                            </h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="field-item" data-field-name="pan">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">PAN Number</label>
+                                    <input type="text" data-field="pan" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm uppercase focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="aadhar">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Aadhaar Number</label>
+                                    <input type="text" data-field="aadhar" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="ref_category_id">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Category Ref ID</label>
+                                    <input type="text" data-field="ref_category_id" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="mobile">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Mobile Number</label>
+                                    <input type="text" data-field="mobile" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item md:col-span-2" data-field-name="email_id">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Email Address</label>
+                                    <input type="email" data-field="email_id" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
                             </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Last Name</label>
-                                <input type="text" data-field="applicant_last_name" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
+                        </div>
+
+                        <!-- Bank Details -->
+                        <div class="form-section bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
+                            <h2 class="text-base font-semibold text-slate-900 dark:text-white flex items-center space-x-2 mb-4 pb-2 border-b border-slate-100 dark:border-slate-700">
+                                <i data-lucide="landmark" class="w-4 h-4 text-brand-500"></i>
+                                <span>Bank Account Details</span>
+                            </h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="field-item" data-field-name="bank_name">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Bank Name</label>
+                                    <input type="text" data-field="bank_name" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="branch">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Branch Name</label>
+                                    <input type="text" data-field="branch" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="ifsc_code">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">IFSC Code</label>
+                                    <input type="text" data-field="ifsc_code" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm uppercase focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="bank_account_number">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Bank Account Number</label>
+                                    <input type="text" data-field="bank_account_number" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
                             </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Gender</label>
-                                <select data-field="gender" onchange="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                                    <option value="M">Male (M)</option>
-                                    <option value="F">Female (F)</option>
-                                    <option value="O">Other (O)</option>
-                                </select>
+                        </div>
+
+                        <!-- Correspondence Address -->
+                        <div class="form-section bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
+                            <h2 class="text-base font-semibold text-slate-900 dark:text-white flex items-center space-x-2 mb-4 pb-2 border-b border-slate-100 dark:border-slate-700">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-brand-500"></i>
+                                <span>Correspondence Address</span>
+                            </h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="field-item" data-field-name="correspondence_address_house_no">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">House / Plot No.</label>
+                                    <input type="text" data-field="correspondence_address_house_no" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="correspondence_address_street">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Street / Road</label>
+                                    <input type="text" data-field="correspondence_address_street" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="correspondence_address_area">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Area / Locality</label>
+                                    <input type="text" data-field="correspondence_address_area" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="correspondence_address_town">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Town / Village</label>
+                                    <input type="text" data-field="correspondence_address_town" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="correspondence_address_district">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">District</label>
+                                    <input type="text" data-field="correspondence_address_district" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="correspondence_address_state">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">State</label>
+                                    <input type="text" data-field="correspondence_address_state" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item" data-field-name="correspondence_address_pin">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Pin Code</label>
+                                    <input type="text" data-field="correspondence_address_pin" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="field-item md:col-span-2" data-field-name="residential_address">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Full Residential Address String</label>
+                                    <input type="text" data-field="residential_address" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
                             </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Date of Birth (DD/MM/YYYY)</label>
-                                <input type="text" data-field="dob" oninput="updateField(this)" placeholder="DD/MM/YYYY" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
+                        </div>
+
+                        <!-- Additional Metadata & Declarations -->
+                        <div class="form-section bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                <div class="space-y-1 w-full sm:w-auto field-item" data-field-name="depositer_name">
+                                    <label class="text-xs font-medium text-slate-500 dark:text-slate-400 block">Depositer Name</label>
+                                    <input type="text" data-field="depositer_name" oninput="updateField(this)" class="form-input w-full sm:w-72 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                </div>
+                                <div class="flex items-center space-x-2 pt-2 sm:pt-4 field-item" data-field-name="acknowledge">
+                                    <input type="checkbox" id="acknowledge-check" data-field="acknowledge" onchange="updateBooleanField(this)" class="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500">
+                                    <label for="acknowledge-check" class="text-sm font-medium text-slate-700 dark:text-slate-300">Acknowledge & Confirmed</label>
+                                </div>
                             </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Marital Status</label>
-                                <select data-field="marital_status" onchange="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                                    <option value="1">Unmarried (1)</option>
-                                    <option value="2">Married (2)</option>
-                                </select>
+                        </div>
+
+                    </div>
+
+                    <!-- RAW JSON EDITOR CONTAINER -->
+                    <div id="view-raw-container" class="sticky top-20">
+                        <div class="bg-slate-900 rounded-xl border border-slate-800 shadow-md overflow-hidden flex flex-col h-[700px]">
+                            <div class="bg-slate-800 px-4 py-3 flex items-center justify-between border-b border-slate-700 shrink-0">
+                                <span class="text-xs font-mono text-slate-300 flex items-center space-x-2">
+                                    <i data-lucide="file-code" class="w-4 h-4 text-brand-400"></i>
+                                    <span>Raw JSON Editor</span>
+                                </span>
+                                <div class="flex items-center space-x-2">
+                                    <button onclick="formatRawJson()" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-xs text-slate-200 rounded font-mono transition flex items-center space-x-1">
+                                        <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                                        <span>Prettify</span>
+                                    </button>
+                                </div>
                             </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Father's Name</label>
-                                <input type="text" data-field="father_name" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Mother's Name</label>
-                                <input type="text" data-field="mother_name" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Spouse Name</label>
-                                <input type="text" data-field="spouse_name" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
+                            <textarea id="raw-json-textarea" oninput="handleRawJsonInput(this.value)" class="w-full flex-1 p-4 bg-slate-900 text-emerald-400 font-mono text-sm leading-relaxed focus:outline-none resize-none" spellcheck="false"></textarea>
                         </div>
                     </div>
 
-                    <!-- Identity & Contact Information -->
-                    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
-                        <h2 class="text-base font-semibold text-slate-900 dark:text-white flex items-center space-x-2 mb-4 pb-2 border-b border-slate-100 dark:border-slate-700">
-                            <i data-lucide="id-card" class="w-4 h-4 text-brand-500"></i>
-                            <span>Identity & Contact Details</span>
-                        </h2>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">PAN Number</label>
-                                <input type="text" data-field="pan" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm uppercase">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Aadhaar Number</label>
-                                <input type="text" data-field="aadhar" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Category Ref ID</label>
-                                <input type="text" data-field="ref_category_id" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Mobile Number</label>
-                                <input type="text" data-field="mobile" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Email Address</label>
-                                <input type="email" data-field="email_id" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Bank Details -->
-                    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
-                        <h2 class="text-base font-semibold text-slate-900 dark:text-white flex items-center space-x-2 mb-4 pb-2 border-b border-slate-100 dark:border-slate-700">
-                            <i data-lucide="landmark" class="w-4 h-4 text-brand-500"></i>
-                            <span>Bank Account Details</span>
-                        </h2>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Bank Name</label>
-                                <input type="text" data-field="bank_name" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Branch Name</label>
-                                <input type="text" data-field="branch" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">IFSC Code</label>
-                                <input type="text" data-field="ifsc_code" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm uppercase">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Bank Account Number</label>
-                                <input type="text" data-field="bank_account_number" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Correspondence Address -->
-                    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
-                        <h2 class="text-base font-semibold text-slate-900 dark:text-white flex items-center space-x-2 mb-4 pb-2 border-b border-slate-100 dark:border-slate-700">
-                            <i data-lucide="map-pin" class="w-4 h-4 text-brand-500"></i>
-                            <span>Correspondence Address</span>
-                        </h2>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">House / Plot No.</label>
-                                <input type="text" data-field="correspondence_address_house_no" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Street / Road</label>
-                                <input type="text" data-field="correspondence_address_street" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Area / Locality</label>
-                                <input type="text" data-field="correspondence_address_area" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Town / Village</label>
-                                <input type="text" data-field="correspondence_address_town" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">District</label>
-                                <input type="text" data-field="correspondence_address_district" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">State</label>
-                                <input type="text" data-field="correspondence_address_state" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Pin Code</label>
-                                <input type="text" data-field="correspondence_address_pin" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Full Residential Address String</label>
-                                <input type="text" data-field="residential_address" oninput="updateField(this)" class="form-input mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Additional Metadata -->
-                    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
-                        <div class="flex items-center justify-between">
-                            <div class="space-y-1">
-                                <label class="text-sm font-medium text-slate-900 dark:text-white block">Depositer Name</label>
-                                <input type="text" data-field="depositer_name" oninput="updateField(this)" class="form-input w-full md:w-80 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-sm">
-                            </div>
-                            <div class="flex items-center space-x-2 pt-5">
-                                <input type="checkbox" id="acknowledge-check" data-field="acknowledge" onchange="updateBooleanField(this)" class="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500">
-                                <label for="acknowledge-check" class="text-sm text-slate-700 dark:text-slate-300">Acknowledge & Confirmed</label>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- RAW JSON EDITOR VIEW -->
-                <div id="view-raw-container" class="hidden">
-                    <div class="bg-slate-900 rounded-xl border border-slate-800 shadow-md overflow-hidden">
-                        <div class="bg-slate-800 px-4 py-3 flex items-center justify-between border-b border-slate-700">
-                            <span class="text-xs font-mono text-slate-400 flex items-center space-x-2">
-                                <i data-lucide="file-code" class="w-4 h-4 text-brand-400"></i>
-                                <span>Raw JSON Code Editor</span>
-                            </span>
-                            <button onclick="formatRawJson()" class="px-3 py-1 bg-slate-700 hover:bg-slate-600 text-xs text-slate-200 rounded font-mono transition">Format / Prettify</button>
-                        </div>
-                        <textarea id="raw-json-textarea" oninput="handleRawJsonInput(this.value)" class="w-full h-[650px] p-4 bg-slate-900 text-emerald-400 font-mono text-sm leading-relaxed focus:outline-none resize-none" spellcheck="false"></textarea>
-                    </div>
                 </div>
 
             </section>
@@ -328,32 +353,7 @@
     </main>
 
     <script>
-        // Pre-loaded Datasets from previous schemas
-        const profiles = {
-            varun: {
-                "overwrite_readonly_fields": false,
-                "applicant_first_name": "VARUN",
-                "applicant_middle_name": "KUMAR",
-                "applicant_last_name": "AGGARWAL",
-                "gender": "M",
-                "nationality": "1",
-                "father_name": "HARGUN LAL GARG",
-                "mother_name": "MEERA DEVI",
-                "marital_status": "1",
-                "spouse_name": "",
-                "dob": "18/03/1988",
-                "pan": "AHNPA8696C",
-                "aadhar": "831588809845",
-                "ref_category_id": "2",
-                "email_id": "",
-                "mobile": "",
-                "std_code": "",
-                "phone": "",
-                "para_type": "",
-                "documents": {},
-                "bank_id": "",
-                "bank_name": "STATE BANK OF INDIA",
-                "branch": "PASCHIM VIHAR",
+        // ... existing profiles dataset ...
                 "ifsc_code": "SBIN0009111",
                 "bank_account_number": "10668725504",
                 "is_add_joint": "0",
@@ -459,14 +459,63 @@
         };
 
         let currentData = JSON.parse(JSON.stringify(profiles.varun));
-        let activeView = 'form'; // 'form' or 'raw'
+        let activeView = 'split'; // 'split', 'form', or 'raw'
 
-        // Initialize Icons & Load default profile
+        // Initialize Drag & Drop, Icons & Default profile
         window.onload = function() {
             lucide.createIcons();
             populateFormFromJSON(currentData);
             updateRawTextArea();
+            setupDragAndDrop();
         };
+
+        // Drag & Drop Setup
+        function setupDragAndDrop() {
+            const dropZone = document.getElementById('drop-zone');
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, preventDefaults, false);
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => dropZone.classList.add('border-brand-500', 'bg-brand-50/20'), false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => dropZone.classList.remove('border-brand-500', 'bg-brand-50/20'), false);
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                if (files.length > 0) {
+                    processFile(files[0]);
+                }
+            });
+        }
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        // Live Filter / Search across form fields
+        function filterFields(query) {
+            const searchTerm = query.toLowerCase().trim();
+            const fieldItems = document.querySelectorAll('.field-item');
+            
+            fieldItems.forEach(item => {
+                const text = item.innerText.toLowerCase();
+                const fieldName = (item.getAttribute('data-field-name') || '').toLowerCase();
+                
+                if (!searchTerm || text.includes(searchTerm) || fieldName.includes(searchTerm)) {
+                    item.classList.remove('hidden');
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+        }
 
         // Switch profile from dropdown
         function loadPresetProfile(key) {
@@ -478,7 +527,7 @@
             }
         }
 
-        // Populate Form Fields
+        // Populate Form Fields dynamically in-place
         function populateFormFromJSON(data) {
             const inputs = document.querySelectorAll('[data-field]');
             inputs.forEach(input => {
@@ -494,7 +543,7 @@
             setValidStatus(true);
         }
 
-        // Form input listener (sync with currentData object)
+        // Form input listener (in-place dynamic sync with currentData)
         function updateField(element) {
             const fieldName = element.getAttribute('data-field');
             currentData[fieldName] = element.value;
@@ -537,34 +586,46 @@
             }
         }
 
-        // View Mode Switcher
+        // View Mode Switcher (Split, Form, or Raw)
         function setViewMode(mode) {
             activeView = mode;
+            const layout = document.getElementById('content-layout');
             const formContainer = document.getElementById('view-form-container');
             const rawContainer = document.getElementById('view-raw-container');
+
+            const btnSplit = document.getElementById('btn-view-split');
             const btnForm = document.getElementById('btn-view-form');
             const btnRaw = document.getElementById('btn-view-raw');
 
-            if (mode === 'form') {
+            const activeClass = "flex items-center space-x-1 px-3 py-1.5 rounded-md transition-all shadow-sm bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 font-medium";
+            const inactiveClass = "flex items-center space-x-1 px-3 py-1.5 rounded-md transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
+
+            btnSplit.className = mode === 'split' ? activeClass : inactiveClass;
+            btnForm.className = mode === 'form' ? activeClass : inactiveClass;
+            btnRaw.className = mode === 'raw' ? activeClass : inactiveClass;
+
+            if (mode === 'split') {
+                layout.className = "grid grid-cols-1 xl:grid-cols-2 gap-6";
+                formContainer.classList.remove('hidden');
+                rawContainer.classList.remove('hidden');
+            } else if (mode === 'form') {
+                layout.className = "grid grid-cols-1 gap-6";
                 formContainer.classList.remove('hidden');
                 rawContainer.classList.add('hidden');
-                
-                btnForm.className = "flex items-center space-x-1 px-3 py-1.5 rounded-md transition-all shadow-sm bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 font-medium";
-                btnRaw.className = "flex items-center space-x-1 px-3 py-1.5 rounded-md transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
             } else {
+                layout.className = "grid grid-cols-1 gap-6";
                 formContainer.classList.add('hidden');
                 rawContainer.classList.remove('hidden');
-                
-                btnRaw.className = "flex items-center space-x-1 px-3 py-1.5 rounded-md transition-all shadow-sm bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 font-medium";
-                btnForm.className = "flex items-center space-x-1 px-3 py-1.5 rounded-md transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
             }
         }
 
         // File Upload Handler
         function handleFileUpload(event) {
             const file = event.target.files[0];
-            if (!file) return;
+            if (file) processFile(file);
+        }
 
+        function processFile(file) {
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
@@ -618,7 +679,7 @@
                 icon.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5"></i>';
                 title.innerText = "Valid JSON Schema";
                 title.className = "text-xs font-bold text-emerald-800 dark:text-emerald-300";
-                desc.innerText = "Ready to save or edit";
+                desc.innerText = "Live dynamic sync enabled";
                 desc.className = "text-[11px] text-emerald-600 dark:text-emerald-400";
             } else {
                 card.className = "bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-3 rounded-xl flex items-center space-x-3";
