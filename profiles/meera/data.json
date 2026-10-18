@@ -40,5 +40,6 @@
   "correspondence_address_district": "WEST DISTRICT",
   "correspondence_address_pin": "110087",
   "region": "1",
-  "acknowledge": true
+  "acknowledge": true,
+  "is_physically_disabled": "0"
 }

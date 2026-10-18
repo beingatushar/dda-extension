@@ -19,8 +19,8 @@
   "phone": "",
   "para_type": "",
   "documents": {},
-  "bank_id": "",
-  "bank_name": "STATE BANK OF INDIA",
+  "bank_id": "17",
+  "bank_name": "State Bank of India",
   "branch": "PASCHIM VIHAR",
   "ifsc_code": "SBIN0009111",
   "bank_account_number": "10668725504",
@@ -39,5 +39,6 @@
   "correspondence_address_district": "WEST DISTRICT",
   "correspondence_address_pin": "110087",
   "region": "1",
-  "acknowledge": true
+  "acknowledge": true,
+  "is_physically_disabled": "0"
 }

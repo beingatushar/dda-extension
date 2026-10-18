@@ -22,7 +22,7 @@
   "documents": {},
   "bank_id": "13",
   "bank_name": "Axis Bank",
-  "branch": "UTTAM NAGAR BRANCH",
+  "branch": "UTTAM NAGAR",
   "ifsc_code": "UTIB0000696",
   "bank_account_number": "925010028513596",
   "is_add_joint": "0",
@@ -39,5 +39,7 @@
   "correspondence_address_district": "NORTH WEST DISTRICT",
   "correspondence_address_pin": "110035",
   "region": "1",
-  "acknowledge": true
+  "acknowledge": true,
+  "is_physically_disabled": "0",
+  "correspondence_address_ref_district_id": ""
 }
