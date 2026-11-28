@@ -1306,7 +1306,7 @@ function fillDDAFormInMainWorld(rawData, filesMap, refMemory) {
       if (triggerChange) {
         // Dispatch a single native change event (invokes inline onchange & listeners without duplicate AJAX calls)
         sel.dispatchEvent(new Event('change', { bubbles: true }));
-        if ($&& !sel.getAttribute('onchange') && changed) {$(sel).triggerHandler('change');
+        if ($ && !sel.getAttribute('onchange') && changed) {$(sel).triggerHandler('change');
         }
       }
       return true;
@@ -1548,7 +1548,7 @@ function fillDDAFormInMainWorld(rawData, filesMap, refMemory) {
   }
 
   // Clear stale jQuery Validate error messages on filled inputs
-  if ($&& typeof$(form).valid === 'function') {
+  if ($ && typeof $(form).valid === 'function') {
     $('label.error, span.error').hide();$('.error, .is-invalid').removeClass('error is-invalid');
   }
 
